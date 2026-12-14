@@ -28,6 +28,15 @@
         </a-button>
       </a-form>
 
+      <div class="quick-accounts">
+        <div class="quick-label">体验账号（点击一键填充）</div>
+        <div class="quick-btns">
+          <a-button size="small" @click="fillAccount('alice', 'User@123')">普通用户 alice</a-button>
+          <a-button size="small" @click="fillAccount('bob', 'User@123')">协作者 bob</a-button>
+          <a-button size="small" @click="fillAccount('admin', 'Admin@123')">管理员 admin</a-button>
+        </div>
+      </div>
+
       <div class="login-footer">
         封闭式个人流程图系统 · 默认私有存储，仅限授权与分享链接访问
       </div>
@@ -44,7 +53,12 @@ import { login } from '../stores/auth';
 const router = useRouter();
 const route = useRoute();
 const loading = ref(false);
-const form = reactive({ userName: '', password: '' });
+const form = reactive({ userName: 'alice', password: 'User@123' });
+
+function fillAccount(userName: string, password: string) {
+  form.userName = userName;
+  form.password = password;
+}
 
 async function handleSubmit() {
   loading.value = true;
@@ -84,6 +98,25 @@ async function handleSubmit() {
   font-size: 12.5px;
   color: var(--text-muted);
   margin-top: 4px;
+}
+.quick-accounts {
+  margin-top: 16px;
+  padding: 10px 12px;
+  background: #FAF8F4;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+}
+.quick-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  text-align: center;
+}
+.quick-btns {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .login-footer {
   margin-top: 20px;

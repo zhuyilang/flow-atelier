@@ -171,7 +171,7 @@ public sealed class DiagramService
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
-        IQueryable<DiagramCollaboratorEntity> query = _db.DiagramCollaborators.AsNoTracking()
+        IQueryable<DiagramCollaboratorEntity> query = _db.DiagramCollaborators.AsNoTrackingWithIdentityResolution()
             .Include(c => c.Diagram).ThenInclude(d => d.Owner)
             .Include(c => c.Diagram).ThenInclude(d => d.Folder)
             .Include(c => c.Diagram).ThenInclude(d => d.Collaborators)
