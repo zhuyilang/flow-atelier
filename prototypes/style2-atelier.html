@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方案二：温润纸感编辑室 (Warm Atelier) — 在线流程图管理系统</title>
+  <style>
+    :root {
+      --bg-page: #F8F5F0;
+      --bg-sidebar: #F2EDE4;
+      --bg-card: #FFFFFF;
+      --border: #E5DDD0;
+      --border-strong: #D3C7B4;
+      --text-primary: #26211B;
+      --text-secondary: #635A4E;
+      --text-muted: #938879;
+      --accent: #B8522E;
+      --accent-hover: #9A4122;
+      --accent-soft: #FBF0EB;
+      --sage: #2F6F5E;
+      --sage-soft: #ECF5F2;
+      --danger: #B91C1C;
+      --radius: 10px;
+      --font-sans: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --font-serif: "Georgia", "Songti SC", "SimSun", serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      min-width: 1280px;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+    .sidebar {
+      width: 248px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6px;
+    }
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 19px; font-weight: 700; color: var(--text-primary);
+      letter-spacing: 0.3px;
+    }
+    .seed-pill {
+      font-size: 11px; color: var(--accent); background: var(--accent-soft);
+      padding: 2px 8px; border-radius: 99px; border: 1px solid #F0D0C3;
+    }
+    .cta-new {
+      width: 100%; padding: 10px 14px; border: none; border-radius: var(--radius);
+      background: var(--accent); color: #fff; font-weight: 600; font-size: 13.5px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 2px 8px rgba(184,82,46,0.22); transition: background 0.15s;
+    }
+    .cta-new:hover { background: var(--accent-hover); }
+
+    .menu-group { display: flex; flex-direction: column; gap: 3px; }
+    .menu-label {
+      font-size: 11px; color: var(--text-muted); padding: 4px 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .menu-item {
+      padding: 8px 12px; border-radius: 8px; cursor: pointer;
+      color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center;
+      transition: all 0.12s;
+    }
+    .menu-item:hover { background: rgba(38,33,27,0.05); color: var(--text-primary); }
+    .menu-item.active {
+      background: var(--bg-card); color: var(--accent); font-weight: 600;
+      box-shadow: 0 1px 3px rgba(38,33,27,0.06);
+    }
+    .sidebar-foot {
+      margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .user-chip { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--sage); color: #fff; display: grid; place-items: center; font-weight: 600;
+    }
+
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .header {
+      padding: 20px 32px 14px;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .header h1 {
+      font-family: var(--font-serif); font-size: 24px; font-weight: 700;
+      color: var(--text-primary);
+    }
+    .header-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+
+    .btn {
+      padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg-card); color: var(--text-primary); cursor: pointer;
+      font-size: 13px; transition: all 0.12s;
+    }
+    .btn:hover { background: #FAF7F2; }
+    .btn-sage { background: var(--sage); border-color: var(--sage); color: #fff; }
+    .btn-sage:hover { background: #25594B; }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--text-secondary); }
+    .btn-ghost:hover { background: rgba(38,33,27,0.06); }
+
+    .workspace { flex: 1; padding: 22px 32px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+
+    .filter-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--bg-card); padding: 10px 14px; border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .filter-left { display: flex; gap: 10px; align-items: center; flex: 1; }
+    .input, .select {
+      height: 34px; padding: 0 12px; border: 1px solid var(--border);
+      border-radius: 7px; background: var(--bg-page); color: var(--text-primary);
+      font-size: 13px; outline: none;
+    }
+    .input:focus { border-color: var(--accent); background: #fff; }
+
+    .seg-toggle {
+      display: inline-flex; background: var(--bg-page); padding: 3px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .seg-btn {
+      border: none; background: transparent; padding: 4px 10px; border-radius: 6px;
+      cursor: pointer; font-size: 12px; color: var(--text-secondary);
+    }
+    .seg-btn.active { background: #fff; color: var(--text-primary); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+    /* Card Grid */
+    .card-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    }
+    .doc-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .doc-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(38,33,27,0.07); }
+    .thumb {
+      height: 128px; background: #FCFBF9; border-bottom: 1px solid var(--border);
+      display: grid; place-items: center; cursor: pointer; position: relative;
+    }
+    .thumb-tag {
+      position: absolute; top: 10px; right: 10px;
+      font-size: 11px; padding: 2px 8px; border-radius: 99px;
+      background: var(--bg-sidebar); color: var(--text-secondary);
+    }
+    .thumb-tag.shared { background: var(--sage-soft); color: var(--sage); }
+    .card-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+    .card-title { font-weight: 600; font-size: 14.5px; cursor: pointer; }
+    .card-title:hover { color: var(--accent); }
+    .card-meta { font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; }
+    .card-foot {
+      padding: 10px 16px; border-top: 1px solid #F3EFE8;
+      display: flex; justify-content: space-between; align-items: center;
+      background: #FDFCFA;
+    }
+    .mini-link {
+      border: none; background: none; color: var(--text-secondary); cursor: pointer; font-size: 12px; padding: 2px 6px; border-radius: 5px;
+    }
+    .mini-link:hover { background: var(--bg-sidebar); color: var(--text-primary); }
+    .mini-link.accent { color: var(--accent); font-weight: 600; }
+
+    /* Table View */
+    .table-wrap {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: 12px 16px; font-size: 12px; color: var(--text-muted); background: #FAF8F4; border-bottom: 1px solid var(--border); }
+    td { padding: 13px 16px; border-bottom: 1px solid #F2EDE4; }
+    tr:last-child td { border-bottom: none; }
+
+    .view { display: none; flex-direction: column; gap: 16px; }
+    .view.active { display: flex; }
+
+    .editor-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      height: 520px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .editor-top {
+      padding: 12px 18px; border-bottom: 1px solid var(--border); background: #FAF8F4;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .editor-stage {
+      flex: 1; display: grid; place-items: center; background: #FFFEFC;
+      background-image: radial-gradient(#DED5C6 1px, transparent 1px); background-size: 22px 22px;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-name">Atelier Flow</span>
+      <span class="seed-pill">#665330</span>
+    </div>
+    <button class="cta-new" onclick="switchView('editor')">＋ 新建流程图</button>
+
+    <div class="menu-group">
+      <div class="menu-label">文档空间</div>
+      <div class="menu-item active" id="m-my" onclick="switchView('my')"><span>我的全部图</span><span>12</span></div>
+      <div class="menu-item" id="m-shared" onclick="switchView('shared')"><span>与我共享</span><span>3</span></div>
+      <div class="menu-item" id="m-trash" onclick="switchView('trash')"><span>回收站</span><span>2</span></div>
+    </div>
+
+    <div class="menu-group">
+      <div class="menu-label"><span>文件夹</span><span style="cursor:pointer;color:var(--accent)" onclick="alert('新建文件夹（R9）')">+ 新建</span></div>
+      <div class="menu-item"><span>未归类（根目录）</span><span>4</span></div>
+      <div class="menu-item"><span>系统设计稿</span><span>5</span></div>
+      <div class="menu-item"><span>状态机与数据流</span><span>3</span></div>
+    </div>
+
+    <div class="menu-group">
+      <div class="menu-label">页面预览</div>
+      <div class="menu-item" id="m-editor" onclick="switchView('editor')"><span>编辑器画布壳</span><span>→</span></div>
+      <div class="menu-item" id="m-admin" onclick="switchView('admin')"><span>管理员审计台</span><span>→</span></div>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="avatar">朱</div>
+        <div>
+          <div style="font-weight:600;font-size:13px;">朱逸朗</div>
+          <div style="font-size:11px;color:var(--text-muted);">注册用户 · User</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="padding:4px 8px;font-size:12px;" onclick="alert('安全登出，凭据立即失效（T5）')">退出</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <div>
+        <h1 id="hTitle">我的全部图</h1>
+        <div class="header-sub">方案二 · 温润纸感编辑室 — 默认私有，支持只读链接与协作者授权</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" onclick="alert('导入本地 .drawio 文件为新图（F2）')">导入 .drawio</button>
+        <button class="btn btn-sage" onclick="switchView('editor')">打开编辑器</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- MY DIAGRAMS -->
+      <div class="view active" id="v-my">
+        <div class="filter-strip">
+          <div class="filter-left">
+            <input class="input" style="width:240px" placeholder="搜索图标题..." />
+            <select class="select"><option>全部文件夹</option><option>系统设计稿</option><option>状态机与数据流</option></select>
+            <input class="input" type="date" />
+            <button class="btn">筛选</button>
+          </div>
+          <div class="seg-toggle">
+            <button class="seg-btn active" id="btnCard" onclick="toggleMode('card')">卡片视图</button>
+            <button class="seg-btn" id="btnTable" onclick="toggleMode('table')">列表视图</button>
+          </div>
+        </div>
+
+        <div class="card-grid" id="mode-card">
+          <article class="doc-card">
+            <div class="thumb" onclick="switchView('editor')">
+              <span class="thumb-tag shared">链接有效 · 14次</span>
+              <svg width="180" height="72" viewBox="0 0 180 72">
+                <rect x="8" y="20" width="54" height="30" rx="6" fill="#FBF0EB" stroke="#B8522E" stroke-width="1.5"/>
+                <path d="M62 35 L112 35" stroke="#938879" stroke-width="1.5"/>
+                <rect x="114" y="20" width="58" height="30" rx="6" fill="#ECF5F2" stroke="#2F6F5E" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="card-title" onclick="switchView('editor')">RBAC0 鉴权与三道校验时序图</div>
+              <div class="card-meta"><span>系统设计稿</span><span>2026-12-14 14:20</span></div>
+            </div>
+            <div class="card-foot">
+              <span style="font-size:12px;color:var(--text-muted)">版本 v8</span>
+              <div>
+                <button class="mini-link accent" onclick="alert('分享弹窗：仅支持只读链接与协作者，无公开选项（R2/R3）')">分享</button>
+                <button class="mini-link" onclick="alert('版本列表：最多保留 20 版，回滚生成新版本（R7）')">版本</button>
+                <button class="mini-link" onclick="alert('移入回收站，保留 30 天（R8）')">删除</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="doc-card">
+            <div class="thumb" onclick="switchView('editor')">
+              <span class="thumb-tag shared">协作者 2 人</span>
+              <svg width="180" height="72" viewBox="0 0 180 72">
+                <circle cx="38" cy="36" r="18" fill="#ECF5F2" stroke="#2F6F5E" stroke-width="1.5"/>
+                <path d="M56 36 L116 36" stroke="#938879" stroke-width="1.5"/>
+                <rect x="118" y="20" width="52" height="32" rx="6" fill="#FBF0EB" stroke="#B8522E" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="card-title" onclick="switchView('editor')">图文档与分享链接状态机</div>
+              <div class="card-meta"><span>状态机与数据流</span><span>2026-12-13 21:05</span></div>
+            </div>
+            <div class="card-foot">
+              <span style="font-size:12px;color:var(--text-muted)">版本 v12</span>
+              <div>
+                <button class="mini-link accent" onclick="alert('管理协作者与转交所有权（R4/R5）')">分享</button>
+                <button class="mini-link">版本</button>
+                <button class="mini-link">删除</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="doc-card">
+            <div class="thumb" onclick="switchView('editor')">
+              <span class="thumb-tag">仅自己可见</span>
+              <svg width="180" height="72" viewBox="0 0 180 72">
+                <rect x="20" y="14" width="140" height="16" rx="4" fill="#F2EDE4" stroke="#B8522E" stroke-width="1.2"/>
+                <rect x="20" y="42" width="140" height="16" rx="4" fill="#F2EDE4" stroke="#2F6F5E" stroke-width="1.2"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="card-title" onclick="switchView('editor')">ASP.NET Core 分层请求数据流</div>
+              <div class="card-meta"><span>—</span><span>2026-12-12 09:42</span></div>
+            </div>
+            <div class="card-foot">
+              <span style="font-size:12px;color:var(--text-muted)">版本 v3</span>
+              <div>
+                <button class="mini-link accent">分享</button>
+                <button class="mini-link">版本</button>
+                <button class="mini-link">删除</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="table-wrap" id="mode-table" style="display:none;">
+          <table>
+            <thead><tr><th>图标题</th><th>文件夹</th><th>共享状态</th><th>更新时间</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody>
+              <tr><td><strong>RBAC0 鉴权与三道校验时序图</strong></td><td>系统设计稿</td><td>链接有效 · 14次</td><td>2026-12-14 14:20</td><td style="text-align:right"><button class="mini-link accent" onclick="switchView('editor')">编辑</button></td></tr>
+              <tr><td><strong>图文档与分享链接状态机</strong></td><td>状态机与数据流</td><td>协作者 2 人</td><td>2026-12-13 21:05</td><td style="text-align:right"><button class="mini-link accent" onclick="switchView('editor')">编辑</button></td></tr>
+              <tr><td><strong>ASP.NET Core 分层请求数据流</strong></td><td>—</td><td>仅自己可见</td><td>2026-12-12 09:42</td><td style="text-align:right"><button class="mini-link accent" onclick="switchView('editor')">编辑</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SHARED -->
+      <div class="view" id="v-shared">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>图标题</th><th>所有者</th><th>我的权限</th><th>更新时间</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody>
+              <tr><td><strong>订单支付状态流转图</strong></td><td>李明</td><td>可编辑（不含删除/分享/转交）</td><td>2026-12-14 11:30</td><td style="text-align:right"><button class="mini-link accent" onclick="switchView('editor')">打开编辑</button></td></tr>
+              <tr><td><strong>内网部署拓扑结构图</strong></td><td>王芳</td><td>仅查看</td><td>2026-12-10 16:08</td><td style="text-align:right"><button class="mini-link">只读浏览</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TRASH -->
+      <div class="view" id="v-trash">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>图标题</th><th>删除时间</th><th>剩余期限</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody>
+              <tr><td>旧版登录流程草稿</td><td>2026-12-11 18:45</td><td>27 天后自动清理</td><td style="text-align:right"><button class="mini-link accent">还原</button><button class="mini-link" style="color:var(--danger)" onclick="confirm('彻底删除不可恢复，确认继续？')">彻底删除</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EDITOR -->
+      <div class="view" id="v-editor">
+        <div class="editor-box">
+          <div class="editor-top">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button class="btn" style="padding:4px 10px" onclick="switchView('my')">← 返回</button>
+              <strong>RBAC0 鉴权与三道校验时序图</strong>
+              <span style="font-size:12px;color:var(--text-muted)">v8 · 并发冲突检测已开启</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn" style="padding:5px 12px">历史版本</button>
+              <button class="btn" style="padding:5px 12px">导出 PNG / SVG / .drawio</button>
+              <button class="btn btn-sage" style="padding:5px 14px" onclick="alert('保存并生成快照 v9')">保存</button>
+            </div>
+          </div>
+          <div class="editor-stage">
+            <div style="text-align:center;color:var(--text-secondary);">
+              <div style="font-family:var(--font-serif);font-size:18px;margin-bottom:6px;">draw.io 自托管画布区域</div>
+              <div style="font-size:12.5px;color:var(--text-muted);">纯净暖纸画布边框 · 已去除所有外部链接与无关入口（8.1）</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div class="view" id="v-admin">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>图标题</th><th>创建者</th><th>大小</th><th>创建时间</th><th>更新时间</th><th>绘制内容</th></tr></thead>
+            <tbody>
+              <tr><td>RBAC0 鉴权与三道校验时序图</td><td>朱逸朗</td><td>42.6 KB</td><td>2026-12-08 10:15</td><td>2026-12-14 14:20</td><td style="color:var(--text-muted)">—（管理员无权预览）</td></tr>
+              <tr><td>订单支付状态流转图</td><td>李明</td><td>118.2 KB</td><td>2026-12-09 15:00</td><td>2026-12-14 11:30</td><td style="color:var(--text-muted)">—（管理员无权预览）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const map = { my: '我的全部图', shared: '与我共享', trash: '回收站（保留 30 天）', editor: '流程图编辑器', admin: '管理员全站元数据' };
+    function switchView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('v-' + id).classList.add('active');
+      document.getElementById('hTitle').textContent = map[id];
+      document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+      const m = document.getElementById('m-' + id);
+      if (m) m.classList.add('active');
+    }
+    function toggleMode(mode) {
+      document.getElementById('mode-card').style.display = mode === 'card' ? 'grid' : 'none';
+      document.getElementById('mode-table').style.display = mode === 'table' ? 'block' : 'none';
+      document.getElementById('btnCard').classList.toggle('active', mode === 'card');
+      document.getElementById('btnTable').classList.toggle('active', mode === 'table');
+    }
+  </script>
+</body>
+</html>

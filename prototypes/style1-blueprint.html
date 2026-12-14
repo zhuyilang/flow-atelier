@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方案一：极简蓝图工业风 (Blueprint Studio) — 在线流程图管理系统</title>
+  <style>
+    :root {
+      --bg-page: #F5F7FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EEF2F7;
+      --border: #D8E0EB;
+      --border-strong: #B8C5D6;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #7C8B9E;
+      --accent: #1D4ED8;
+      --accent-hover: #1E40AF;
+      --accent-soft: #EFF6FF;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --warn: #D97706;
+      --warn-soft: #FFFBEB;
+      --radius: 4px;
+      --font-sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 13px;
+      line-height: 1.5;
+      min-width: 1280px;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+    /* Rail Nav */
+    .rail {
+      width: 56px;
+      background: #0F172A;
+      color: #94A3B8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 34px; height: 34px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: var(--radius);
+      display: grid; place-items: center;
+      font-weight: 700; font-family: var(--font-mono);
+      font-size: 14px; margin-bottom: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .rail-btn {
+      width: 40px; height: 40px;
+      border: none; background: transparent; color: #94A3B8;
+      border-radius: var(--radius); cursor: pointer;
+      display: grid; place-items: center; position: relative;
+      transition: all 0.15s;
+    }
+    .rail-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .rail-btn.active { color: #fff; background: var(--accent); }
+    .rail-spacer { flex: 1; }
+    .rail-avatar {
+      width: 32px; height: 32px; border-radius: var(--radius);
+      background: #1E293B; color: #E2E8F0; border: 1px solid #334155;
+      display: grid; place-items: center; font-size: 12px; font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Folder Sidebar */
+    .sidebar {
+      width: 224px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-header {
+      height: 52px; padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sidebar-title { font-weight: 600; font-size: 14px; letter-spacing: 0.2px; }
+    .seed-tag {
+      font-family: var(--font-mono); font-size: 11px;
+      color: var(--accent); background: var(--accent-soft);
+      padding: 2px 6px; border-radius: 2px; border: 1px solid #BFDBFE;
+    }
+    .sidebar-section { padding: 12px 10px; flex: 1; overflow-y: auto; }
+    .section-label {
+      font-size: 11px; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.6px; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .icon-mini-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text-secondary);
+      width: 20px; height: 20px; border-radius: 2px; cursor: pointer; font-size: 13px; line-height: 1;
+    }
+    .icon-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 10px; border-radius: var(--radius); cursor: pointer;
+      color: var(--text-secondary); margin-bottom: 2px;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover { background: var(--bg-page); color: var(--text-primary); }
+    .nav-item.active {
+      background: var(--accent-soft); color: var(--accent);
+      font-weight: 600; border-color: #BFDBFE;
+    }
+    .nav-count { font-family: var(--font-mono); font-size: 11px; opacity: 0.75; }
+
+    /* Main Workspace */
+    .main {
+      flex: 1; display: flex; flex-direction: column; overflow: hidden;
+      background-image: radial-gradient(#CBD5E1 0.6px, transparent 0.6px);
+      background-size: 20px 20px;
+    }
+    .topbar {
+      height: 52px; background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+    .breadcrumb strong { color: var(--text-primary); font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .role-chip {
+      font-family: var(--font-mono); font-size: 11px;
+      padding: 3px 8px; border-radius: 2px;
+      background: var(--bg-subtle); color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .content { flex: 1; padding: 18px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+
+    /* 4-Stage List Layout: Search -> Actions -> Table -> Pagination */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .search-bar {
+      padding: 12px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .input, .select {
+      height: 32px; padding: 0 10px; border: 1px solid var(--border-strong);
+      border-radius: var(--radius); font-size: 13px; color: var(--text-primary);
+      background: #fff; outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(29,78,216,0.12); }
+    .btn {
+      height: 32px; padding: 0 14px; border-radius: var(--radius);
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      border: 1px solid var(--border-strong); background: #fff; color: var(--text-primary);
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.12s;
+    }
+    .btn:hover { background: var(--bg-page); border-color: #94A3B8; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger { color: var(--danger); border-color: #FECACA; background: var(--danger-soft); }
+    .btn-danger:hover { background: #FEE2E2; }
+    .btn-sm { height: 26px; padding: 0 9px; font-size: 12px; }
+
+    .action-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+      background: #FAFCFF;
+    }
+    .action-left { display: flex; gap: 8px; align-items: center; }
+    .meta-hint { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; padding: 10px 14px; font-size: 12px; font-weight: 600;
+      color: var(--text-secondary); background: #F8FAFC;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 11px 14px; border-bottom: 1px solid #EDF2F7;
+      vertical-align: middle; font-size: 13px;
+    }
+    tr:hover td { background: #F8FAFC; }
+    .doc-title { font-weight: 600; color: var(--text-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .doc-title:hover { color: var(--accent); text-decoration: underline; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--text-secondary); }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 2px;
+      font-size: 11px; font-weight: 500; border: 1px solid transparent;
+    }
+    .badge-private { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border); }
+    .badge-shared { background: var(--success-soft); color: var(--success); border-color: #A7F3D0; }
+    .badge-edit { background: var(--accent-soft); color: var(--accent); border-color: #BFDBFE; }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border-color: #FDE68A; }
+
+    .ops { display: flex; gap: 6px; justify-content: flex-end; }
+    .link-btn {
+      border: none; background: none; color: var(--accent);
+      cursor: pointer; font-size: 12px; padding: 2px 4px; border-radius: 2px;
+    }
+    .link-btn:hover { background: var(--accent-soft); }
+    .link-btn.danger { color: var(--danger); }
+    .link-btn.danger:hover { background: var(--danger-soft); }
+
+    .pagination {
+      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--text-secondary);
+    }
+    .page-btns { display: flex; gap: 4px; }
+    .page-btn {
+      min-width: 28px; height: 28px; border: 1px solid var(--border);
+      background: #fff; border-radius: 2px; cursor: pointer; font-family: var(--font-mono);
+    }
+    .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Editor Shell Preview */
+    .editor-shell {
+      display: none; flex-direction: column; height: 100%; background: #fff;
+      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+    }
+    .editor-shell.active { display: flex; }
+    .editor-bar {
+      height: 46px; padding: 0 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; background: #F8FAFC;
+    }
+    .editor-canvas {
+      flex: 1; display: grid; place-items: center; position: relative;
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(#E2E8F0 1px, transparent 1px),
+        linear-gradient(90deg, #E2E8F0 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .editor-notice {
+      position: absolute; bottom: 12px; right: 16px;
+      background: rgba(15,23,42,0.88); color: #E2E8F0;
+      padding: 6px 12px; border-radius: 3px; font-size: 12px; font-family: var(--font-mono);
+    }
+
+    /* Modal */
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+      display: none; place-items: center; z-index: 50;
+    }
+    .modal-mask.open { display: grid; }
+    .modal {
+      width: 560px; background: #fff; border: 1px solid var(--border-strong);
+      border-radius: var(--radius); box-shadow: 0 16px 40px rgba(15,23,42,0.2);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 600; font-size: 14px; background: #F8FAFC;
+    }
+    .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-foot {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px; background: #F8FAFC;
+    }
+    .rule-note {
+      font-size: 12px; color: var(--text-secondary); background: var(--accent-soft);
+      border-left: 3px solid var(--accent); padding: 8px 12px;
+    }
+    .view-pane { display: none; flex-direction: column; gap: 14px; flex: 1; }
+    .view-pane.active { display: flex; }
+  </style>
+</head>
+<body>
+  <!-- Left Icon Rail -->
+  <aside class="rail">
+    <div class="brand-mark" title="FlowGrid 流程图系统">FG</div>
+    <button class="rail-btn active" onclick="switchView('my')" title="我的图文档">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    </button>
+    <button class="rail-btn" onclick="switchView('shared')" title="与我共享">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+    </button>
+    <button class="rail-btn" onclick="switchView('trash')" title="回收站">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+    </button>
+    <button class="rail-btn" onclick="switchView('editor')" title="编辑器外壳预览">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    </button>
+    <button class="rail-btn" onclick="switchView('admin')" title="系统管理 (Admin)">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/></svg>
+    </button>
+    <div class="rail-spacer"></div>
+    <div class="rail-avatar" title="当前用户：朱逸朗 (User) / 修改密码 / 登出">朱</div>
+  </aside>
+
+  <!-- Secondary Folder Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-title">FlowGrid</span>
+      <span class="seed-tag">#665330</span>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">工作区视图</div>
+      <div class="nav-item active" id="nav-my" onclick="switchView('my')"><span>全部图文档</span><span class="nav-count">12</span></div>
+      <div class="nav-item" id="nav-shared" onclick="switchView('shared')"><span>协作者共享给我</span><span class="nav-count">3</span></div>
+      <div class="nav-item" id="nav-trash" onclick="switchView('trash')"><span>回收站（30天）</span><span class="nav-count">2</span></div>
+
+      <div class="section-label" style="margin-top:14px;">
+        <span>我的文件夹</span>
+        <button class="icon-mini-btn" title="新建文件夹" onclick="alert('新建文件夹：名称校验后创建，单图至多归属一个文件夹（R9）')">+</button>
+      </div>
+      <div class="nav-item"><span>根目录（未归类）</span><span class="nav-count">4</span></div>
+      <div class="nav-item"><span>软件工程架构图</span><span class="nav-count">5</span></div>
+      <div class="nav-item"><span>数据库 ER 与状态机</span><span class="nav-count">3</span></div>
+
+      <div class="section-label" style="margin-top:14px;">快速预览</div>
+      <div class="nav-item" id="nav-editor" onclick="switchView('editor')"><span>draw.io 编辑器外壳</span><span class="nav-count">→</span></div>
+      <div class="nav-item" id="nav-admin" onclick="switchView('admin')"><span>后台管理（RBAC0）</span><span class="nav-count">→</span></div>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span>方案一 · 极简蓝图工业风</span>
+        <span>/</span>
+        <strong id="pageTitle">我的图文档</strong>
+      </div>
+      <div class="topbar-right">
+        <span class="role-chip">角色：注册用户 (User)</span>
+        <button class="btn btn-sm" onclick="alert('修改密码弹窗：需校验原密码并重新加盐哈希存储（T5）')">修改密码</button>
+        <button class="btn btn-sm" onclick="alert('已安全登出，原登录凭据立即失效（T5）')">退出登录</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- VIEW 1: MY DIAGRAMS -->
+      <section class="view-pane active" id="view-my">
+        <!-- Search Stage -->
+        <div class="panel search-bar">
+          <input class="input" style="width:240px" placeholder="按图标题关键词搜索..." />
+          <select class="select">
+            <option>全部文件夹</option>
+            <option>根目录（未归类）</option>
+            <option>软件工程架构图</option>
+            <option>数据库 ER 与状态机</option>
+          </select>
+          <input class="input" type="date" title="创建开始日期" />
+          <span style="color:var(--text-muted)">至</span>
+          <input class="input" type="date" title="创建结束日期" />
+          <button class="btn btn-primary">查询</button>
+          <button class="btn">重置</button>
+        </div>
+
+        <!-- Action + Table + Pagination -->
+        <div class="panel">
+          <div class="action-bar">
+            <div class="action-left">
+              <button class="btn btn-primary" onclick="switchView('editor')">+ 新建流程图</button>
+              <button class="btn" onclick="alert('选择本地 .drawio 文件，原样存储 XML 并创建新图（F2 / R10）')">导入 .drawio</button>
+            </div>
+            <div class="meta-hint">默认私有 · 排序：最近更新降序</div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width:30%">图标题</th>
+                <th style="width:15%">所属文件夹</th>
+                <th style="width:13%">共享状态</th>
+                <th style="width:10%">当前版本</th>
+                <th style="width:14%">最后更新</th>
+                <th style="width:18%; text-align:right">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="doc-title" onclick="switchView('editor')">RBAC0 鉴权与三道校验时序图</span></td>
+                <td>软件工程架构图</td>
+                <td><span class="badge badge-shared">链接有效 · 14次</span></td>
+                <td class="mono">v8</td>
+                <td class="mono">2026-12-14 14:20</td>
+                <td class="ops">
+                  <button class="link-btn" onclick="switchView('editor')">编辑</button>
+                  <button class="link-btn" onclick="openShareModal('RBAC0 鉴权与三道校验时序图')">分享</button>
+                  <button class="link-btn" onclick="openVersionModal('RBAC0 鉴权与三道校验时序图')">版本</button>
+                  <button class="link-btn danger" onclick="alert('已移入回收站，保留 30 天期间可还原（R8）')">删除</button>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="doc-title" onclick="switchView('editor')">图文档与分享链接状态机</span></td>
+                <td>数据库 ER 与状态机</td>
+                <td><span class="badge badge-edit">协作者 2 人</span></td>
+                <td class="mono">v12</td>
+                <td class="mono">2026-12-13 21:05</td>
+                <td class="ops">
+                  <button class="link-btn" onclick="switchView('editor')">编辑</button>
+                  <button class="link-btn" onclick="openShareModal('图文档与分享链接状态机')">分享</button>
+                  <button class="link-btn" onclick="openVersionModal('图文档与分享链接状态机')">版本</button>
+                  <button class="link-btn danger" onclick="alert('已移入回收站，保留 30 天（R8）')">删除</button>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="doc-title" onclick="switchView('editor')">ASP.NET Core 分层请求数据流</span></td>
+                <td>—</td>
+                <td><span class="badge badge-private">仅自己可见</span></td>
+                <td class="mono">v3</td>
+                <td class="mono">2026-12-12 09:42</td>
+                <td class="ops">
+                  <button class="link-btn" onclick="switchView('editor')">编辑</button>
+                  <button class="link-btn" onclick="openShareModal('ASP.NET Core 分层请求数据流')">分享</button>
+                  <button class="link-btn" onclick="openVersionModal('ASP.NET Core 分层请求数据流')">版本</button>
+                  <button class="link-btn danger" onclick="alert('已移入回收站（R8）')">删除</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="pagination">
+            <span>共 12 条记录，每页 20 条</span>
+            <div class="page-btns">
+              <button class="page-btn active">1</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SHARED WITH ME -->
+      <section class="view-pane" id="view-shared">
+        <div class="panel">
+          <div class="action-bar">
+            <div class="action-left"><strong>协作者共享给我的图文档</strong></div>
+            <div class="meta-hint">编辑协作者仅可编辑/保存/复制/导出，不可删除、分享或转交（R4）</div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>图标题</th><th>所有者</th><th>我的权限</th><th>最后更新</th><th style="text-align:right">操作</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="doc-title" onclick="switchView('editor')">订单支付状态流转图</span></td>
+                <td>李明</td>
+                <td><span class="badge badge-edit">可编辑</span></td>
+                <td class="mono">2026-12-14 11:30</td>
+                <td class="ops">
+                  <button class="link-btn" onclick="switchView('editor')">打开编辑</button>
+                  <button class="link-btn" onclick="alert('另存为副本，新副本归当前操作者所有（B5）')">另存副本</button>
+                  <button class="link-btn" onclick="openVersionModal('订单支付状态流转图')">历史版本</button>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="doc-title" onclick="switchView('editor')">内网部署拓扑结构图</span></td>
+                <td>王芳</td>
+                <td><span class="badge badge-private">仅查看</span></td>
+                <td class="mono">2026-12-10 16:08</td>
+                <td class="ops">
+                  <button class="link-btn" onclick="switchView('editor')">只读查看</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: TRASH -->
+      <section class="view-pane" id="view-trash">
+        <div class="panel">
+          <div class="action-bar">
+            <div class="action-left"><strong>回收站</strong></div>
+            <div class="meta-hint">删除后保留 30 天，到期自动清理；彻底删除不可恢复（R8）</div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>图标题</th><th>删除时间</th><th>剩余保留天数</th><th style="text-align:right">操作</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>旧版登录流程草稿</td>
+                <td class="mono">2026-12-11 18:45</td>
+                <td><span class="badge badge-warn">剩余 27 天</span></td>
+                <td class="ops">
+                  <button class="link-btn" onclick="alert('已还原至我的图列表')">还原</button>
+                  <button class="link-btn danger" onclick="confirm('彻底删除后将永久销毁所有历史版本且不可恢复，是否确认？')">彻底删除</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: EDITOR SHELL -->
+      <section class="editor-shell" id="view-editor">
+        <div class="editor-bar">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button class="btn btn-sm" onclick="switchView('my')">← 返回列表</button>
+            <strong>RBAC0 鉴权与三道校验时序图</strong>
+            <span class="badge badge-private">v8 · 已保存</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm" onclick="openVersionModal('RBAC0 鉴权与三道校验时序图')">历史版本 (8/20)</button>
+            <button class="btn btn-sm" onclick="alert('浏览器端导出 PNG / SVG，或下载原始 .drawio XML（T8）')">导出 ▾</button>
+            <button class="btn btn-sm" onclick="openShareModal('RBAC0 鉴权与三道校验时序图')">分享与协作</button>
+            <button class="btn btn-sm btn-primary" onclick="alert('保存成功，生成版本快照 v9（若检测到并发冲突将弹出覆盖/放弃选择框，R6/R7）')">保存</button>
+          </div>
+        </div>
+        <div class="editor-canvas">
+          <svg width="560" height="240" viewBox="0 0 560 240">
+            <rect x="20" y="90" width="120" height="52" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+            <text x="80" y="121" text-anchor="middle" font-size="13" fill="#0F172A" font-weight="600">浏览器端 draw.io</text>
+            <path d="M140 116 L210 116" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arr)"/>
+            <rect x="214" y="90" width="132" height="52" rx="4" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+            <text x="280" y="121" text-anchor="middle" font-size="13" fill="#0F172A" font-weight="600">ASP.NET Core API</text>
+            <path d="M346 116 L416 116" stroke="#1D4ED8" stroke-width="1.8"/>
+            <rect x="420" y="90" width="120" height="52" rx="4" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+            <text x="480" y="121" text-anchor="middle" font-size="13" fill="#065F46" font-weight="600">原样存储 XML</text>
+          </svg>
+          <div class="editor-notice">draw.io 自托管内嵌画布（已裁剪外部菜单与云端入口 · 8.1）</div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ADMIN PANEL -->
+      <section class="view-pane" id="view-admin">
+        <div class="panel">
+          <div class="action-bar">
+            <div class="action-left">
+              <strong>全站图文档元数据审计（Admin）</strong>
+              <span class="badge badge-warn">角色边界：仅可见元数据，禁止预览/导出他人图内容</span>
+            </div>
+            <div class="action-left">
+              <button class="btn btn-sm">用户管理</button>
+              <button class="btn btn-sm">角色与权限 (RBAC0)</button>
+              <button class="btn btn-sm">操作日志</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>图标题</th><th>所有者</th><th>XML 大小</th><th>创建时间</th><th>最后更新</th><th>内容访问</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>RBAC0 鉴权与三道校验时序图</td><td>朱逸朗</td><td class="mono">42.6 KB</td>
+                <td class="mono">2026-12-08 10:15</td><td class="mono">2026-12-14 14:20</td>
+                <td class="mono" style="color:var(--text-muted)">—（无权查看）</td>
+              </tr>
+              <tr>
+                <td>订单支付状态流转图</td><td>李明</td><td class="mono">118.2 KB</td>
+                <td class="mono">2026-12-09 15:00</td><td class="mono">2026-12-14 11:30</td>
+                <td class="mono" style="color:var(--text-muted)">—（无权查看）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Share Modal -->
+  <div class="modal-mask" id="shareModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="shareModalTitle">分享与协作者管理</span>
+        <button class="btn btn-sm" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rule-note">默认私有（无公开选项）。仅可通过只读分享链接或指定协作者开放访问（R2/R3/R4）。</div>
+        <div>
+          <div style="font-weight:600;margin-bottom:6px;">只读分享链接（访客无需登录，校验 Token + 有效期 + 撤销态）</div>
+          <div style="display:flex;gap:8px;">
+            <input class="input" style="flex:1;font-family:var(--font-mono)" readonly value="https://flow.local/s/tk_9f8a2c71e4b0" />
+            <select class="select"><option>7 天有效</option><option>30 天有效</option><option>永久有效</option></select>
+            <button class="btn btn-danger" onclick="confirm('撤销后分享链接立即失效且不保留缓存，确认撤销？')">撤销</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">当前状态：有效 · 累计访问 14 次</div>
+        </div>
+        <div>
+          <div style="font-weight:600;margin-bottom:6px;">协作者管理与所有权转交</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input class="input" style="flex:1" placeholder="输入用户名添加协作者..." />
+            <select class="select"><option>仅查看</option><option>可编辑</option></select>
+            <button class="btn btn-primary">添加</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);">
+            <span>李明（编辑协作者）</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" onclick="confirm('转交后您将降为编辑协作者且不再保留特权（R5），确认转交？')">转交所有权</button>
+              <button class="btn btn-sm btn-danger">移除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModals()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Version Modal -->
+  <div class="modal-mask" id="versionModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="versionModalTitle">版本历史（保留最近 20 版）</span>
+        <button class="btn btn-sm" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rule-note">每次保存生成快照，超出 20 版自动淘汰；回滚会生成新版本，不销毁任何历史记录（R7）。</div>
+        <table>
+          <thead><tr><th>版本</th><th>保存人</th><th>时间</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">v8 (当前)</td><td>朱逸朗</td><td class="mono">2026-12-14 14:20</td><td style="text-align:right">—</td></tr>
+            <tr><td class="mono">v7</td><td>朱逸朗</td><td class="mono">2026-12-14 13:55</td><td style="text-align:right"><button class="link-btn" onclick="alert('回滚至 v7 将生成新版本 v9')">回滚至此版</button></td></tr>
+            <tr><td class="mono">v6</td><td>李明</td><td class="mono">2026-12-13 20:10</td><td style="text-align:right"><button class="link-btn" onclick="alert('回滚至 v6 将生成新版本 v9')">回滚至此版</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-foot"><button class="btn" onclick="closeModals()">关闭</button></div>
+    </div>
+  </div>
+
+  <script>
+    const titles = { my: '我的图文档', shared: '协作者共享给我', trash: '回收站', editor: '流程图编辑器', admin: '系统管理（RBAC0 与元数据）' };
+    function switchView(v) {
+      document.querySelectorAll('.view-pane, .editor-shell').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + v).classList.add('active');
+      document.getElementById('pageTitle').textContent = titles[v];
+      document.querySelectorAll('.sidebar .nav-item').forEach(el => el.classList.remove('active'));
+      const nav = document.getElementById('nav-' + v);
+      if (nav) nav.classList.add('active');
+    }
+    function openShareModal(name) {
+      document.getElementById('shareModalTitle').textContent = '分享与协作者 — ' + name;
+      document.getElementById('shareModal').classList.add('open');
+    }
+    function openVersionModal(name) {
+      document.getElementById('versionModalTitle').textContent = '版本历史 — ' + name;
+      document.getElementById('versionModal').classList.add('open');
+    }
+    function closeModals() {
+      document.querySelectorAll('.modal-mask').forEach(m => m.classList.remove('open'));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Identity/Identity.csproj" />
+  <Project Path="src/FlowAtelier.Server/FlowAtelier.Server.csproj" />
+  <Project Path="src/FlowAtelier.Tests/FlowAtelier.Tests.csproj" />
+</Solution>

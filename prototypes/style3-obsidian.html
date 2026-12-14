@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方案三：深邃暗夜极客风 (Obsidian Graphite) — 在线流程图管理系统</title>
+  <style>
+    :root {
+      --bg-root: #0B0D11;
+      --bg-panel: #13161D;
+      --bg-elevated: #1A1E28;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent: #38BDF8;
+      --accent-indigo: #6366F1;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green: #34D399;
+      --green-soft: rgba(52, 211, 153, 0.12);
+      --amber: #FBBF24;
+      --danger: #F87171;
+      --radius: 8px;
+      --font-sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-root);
+      color: var(--text-primary);
+      font-size: 13px;
+      min-width: 1280px;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Command Topbar */
+    .topbar {
+      height: 52px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; letter-spacing: 0.4px; }
+    .brand-dot {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-indigo));
+      display: grid; place-items: center; font-family: var(--font-mono); font-size: 11px; color: #0B0D11;
+    }
+    .cmd-search {
+      width: 420px; height: 32px; background: var(--bg-root);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .cmd-search input {
+      background: transparent; border: none; color: var(--text-primary);
+      outline: none; width: 100%; font-size: 12.5px;
+    }
+    .kbd {
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted);
+      border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px;
+    }
+    .top-right { display: flex; align-items: center; gap: 10px; }
+    .seed-badge {
+      font-family: var(--font-mono); font-size: 11px; color: var(--accent);
+      background: var(--accent-soft); padding: 3px 8px; border-radius: 5px;
+      border: 1px solid rgba(56,189,248,0.25);
+    }
+
+    .body-wrap { flex: 1; display: flex; overflow: hidden; }
+    .sidebar {
+      width: 232px; background: var(--bg-panel); border-right: 1px solid var(--border);
+      padding: 14px 12px; display: flex; flex-direction: column; gap: 16px; flex-shrink: 0;
+    }
+    .group-title {
+      font-size: 11px; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.8px; padding: 0 10px 6px; display: flex; justify-content: space-between;
+    }
+    .nav-btn {
+      width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+      color: var(--text-secondary); padding: 7px 10px; border-radius: 6px;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; margin-bottom: 2px; transition: all 0.12s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text-primary); }
+    .nav-btn.active {
+      background: var(--bg-elevated); color: var(--text-primary);
+      border-color: var(--border-hover); font-weight: 600;
+    }
+    .cnt { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+
+    .main { flex: 1; padding: 20px 26px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+    .page-head { display: flex; justify-content: space-between; align-items: center; }
+    .page-head h2 { font-size: 18px; font-weight: 600; }
+    .btn {
+      height: 32px; padding: 0 13px; border-radius: 6px; font-size: 12.5px; cursor: pointer;
+      border: 1px solid var(--border-hover); background: var(--bg-elevated); color: var(--text-primary);
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.12s;
+    }
+    .btn:hover { border-color: rgba(255,255,255,0.28); background: #232836; }
+    .btn-glow {
+      background: linear-gradient(135deg, #0284C7, #4F46E5);
+      border: 1px solid rgba(56,189,248,0.4); color: #fff; font-weight: 600;
+    }
+    .btn-glow:hover { filter: brightness(1.1); }
+
+    .filter-bar {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 14px; display: flex; gap: 10px; align-items: center;
+    }
+    .select, .date-in {
+      height: 30px; background: var(--bg-root); border: 1px solid var(--border);
+      color: var(--text-primary); border-radius: 5px; padding: 0 10px; font-size: 12.5px; outline: none;
+    }
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; padding: 10px 16px; font-size: 11.5px; color: var(--text-muted);
+      background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border);
+      font-weight: 500;
+    }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    tr:hover td { background: rgba(255,255,255,0.025); }
+    .doc-link { color: var(--text-primary); font-weight: 600; cursor: pointer; }
+    .doc-link:hover { color: var(--accent); }
+    .mono { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px;
+      border: 1px solid transparent;
+    }
+    .pill-priv { background: rgba(148,163,184,0.1); color: var(--text-secondary); border-color: var(--border); }
+    .pill-live { background: var(--green-soft); color: var(--green); border-color: rgba(52,211,153,0.25); }
+    .pill-collab { background: var(--accent-soft); color: var(--accent); border-color: rgba(56,189,248,0.25); }
+    .pill-warn { background: rgba(251,191,36,0.12); color: var(--amber); border-color: rgba(251,191,36,0.25); }
+
+    .act-btn {
+      border: none; background: none; color: var(--accent); cursor: pointer;
+      font-size: 12px; margin-left: 10px;
+    }
+    .act-btn:hover { text-decoration: underline; }
+    .act-btn.del { color: var(--danger); }
+
+    .view { display: none; flex-direction: column; gap: 16px; }
+    .view.active { display: flex; }
+
+    .editor-frame {
+      height: 510px; background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .editor-head {
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; background: var(--bg-elevated);
+    }
+    .editor-canvas {
+      flex: 1; display: grid; place-items: center;
+      background-color: #0F1218;
+      background-image: radial-gradient(rgba(148,163,184,0.16) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">◈</div>
+      <span>GraphForge</span>
+      <span class="seed-badge">SEED #665330</span>
+    </div>
+    <div class="cmd-search">
+      <input placeholder="全局检索图标题、文件夹..." />
+      <span class="kbd">Enter</span>
+    </div>
+    <div class="top-right">
+      <span style="font-size:12px;color:var(--text-secondary)">朱逸朗 · User</span>
+      <button class="btn" style="height:28px;font-size:12px" onclick="alert('修改密码（T5）')">改密</button>
+      <button class="btn" style="height:28px;font-size:12px" onclick="alert('登出并使当前凭据立即失效（T5）')">登出</button>
+    </div>
+  </header>
+
+  <div class="body-wrap">
+    <aside class="sidebar">
+      <div>
+        <div class="group-title">工作空间</div>
+        <button class="nav-btn active" id="n-my" onclick="go('my')"><span>我的图文档</span><span class="cnt">12</span></button>
+        <button class="nav-btn" id="n-shared" onclick="go('shared')"><span>共享给我的</span><span class="cnt">3</span></button>
+        <button class="nav-btn" id="n-trash" onclick="go('trash')"><span>回收站</span><span class="cnt">2</span></button>
+      </div>
+      <div>
+        <div class="group-title"><span>文件夹</span><span style="cursor:pointer;color:var(--accent)" onclick="alert('新建文件夹（R9）')">+</span></div>
+        <button class="nav-btn"><span>/ 根目录</span><span class="cnt">4</span></button>
+        <button class="nav-btn"><span>/ 架构与鉴权</span><span class="cnt">5</span></button>
+        <button class="nav-btn"><span>/ 数据库设计</span><span class="cnt">3</span></button>
+      </div>
+      <div>
+        <div class="group-title">视图预览</div>
+        <button class="nav-btn" id="n-editor" onclick="go('editor')"><span>draw.io 暗色壳</span><span class="cnt">→</span></button>
+        <button class="nav-btn" id="n-admin" onclick="go('admin')"><span>RBAC0 后台</span><span class="cnt">→</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="view active" id="v-my">
+        <div class="page-head">
+          <h2>我的图文档 <span style="font-size:12px;font-weight:400;color:var(--text-muted);margin-left:8px;">方案三 · 深邃暗夜极客风</span></h2>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" onclick="alert('导入 .drawio 原始 XML 创建新图（F2）')">导入 .drawio</button>
+            <button class="btn btn-glow" onclick="go('editor')">+ 新建流程图</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <select class="select"><option>全部文件夹</option><option>架构与鉴权</option><option>数据库设计</option></select>
+          <input class="date-in" type="date" />
+          <span style="color:var(--text-muted)">→</span>
+          <input class="date-in" type="date" />
+          <select class="select"><option>按更新时间降序</option><option>按创建时间降序</option><option>按标题 A-Z</option></select>
+          <button class="btn" style="height:30px">筛选</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead>
+              <tr><th>图标题</th><th>文件夹</th><th>访问权限（默认私有）</th><th>版本</th><th>更新时间</th><th style="text-align:right">操作</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="doc-link" onclick="go('editor')">RBAC0 鉴权与三道校验时序图</span></td>
+                <td>架构与鉴权</td>
+                <td><span class="pill pill-live">只读链接 · 14次</span></td>
+                <td class="mono">v8</td>
+                <td class="mono">2026-12-14 14:20</td>
+                <td style="text-align:right">
+                  <button class="act-btn" onclick="go('editor')">编辑</button>
+                  <button class="act-btn" onclick="alert('分享与协作者管理：无公开选项，链接可随时撤销（R2/R3/R4）')">分享</button>
+                  <button class="act-btn" onclick="alert('最近 20 版快照列表与回滚（R7）')">版本</button>
+                  <button class="act-btn del" onclick="alert('移入回收站，保留 30 天（R8）')">删除</button>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="doc-link" onclick="go('editor')">图文档与分享链接状态机</span></td>
+                <td>数据库设计</td>
+                <td><span class="pill pill-collab">协作者 2 人</span></td>
+                <td class="mono">v12</td>
+                <td class="mono">2026-12-13 21:05</td>
+                <td style="text-align:right">
+                  <button class="act-btn" onclick="go('editor')">编辑</button>
+                  <button class="act-btn">分享</button>
+                  <button class="act-btn">版本</button>
+                  <button class="act-btn del">删除</button>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="doc-link" onclick="go('editor')">ASP.NET Core 分层请求数据流</span></td>
+                <td class="mono">—</td>
+                <td><span class="pill pill-priv">仅自己可见</span></td>
+                <td class="mono">v3</td>
+                <td class="mono">2026-12-12 09:42</td>
+                <td style="text-align:right">
+                  <button class="act-btn" onclick="go('editor')">编辑</button>
+                  <button class="act-btn">分享</button>
+                  <button class="act-btn">版本</button>
+                  <button class="act-btn del">删除</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="view" id="v-shared">
+        <div class="page-head"><h2>共享给我的图文档</h2></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>图标题</th><th>所有者</th><th>授予身份</th><th>更新时间</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody>
+              <tr><td><span class="doc-link" onclick="go('editor')">订单支付状态流转图</span></td><td>李明</td><td><span class="pill pill-collab">编辑协作者</span></td><td class="mono">2026-12-14 11:30</td><td style="text-align:right"><button class="act-btn" onclick="go('editor')">编辑</button><button class="act-btn">另存副本</button></td></tr>
+              <tr><td><span class="doc-link">内网部署拓扑结构图</span></td><td>王芳</td><td><span class="pill pill-priv">查看协作者</span></td><td class="mono">2026-12-10 16:08</td><td style="text-align:right"><button class="act-btn">只读打开</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="view" id="v-trash">
+        <div class="page-head"><h2>回收站（30 天自动清理）</h2></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>图标题</th><th>删除时间</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody>
+              <tr><td>旧版登录流程草稿</td><td class="mono">2026-12-11 18:45</td><td><span class="pill pill-warn">剩余 27 天</span></td><td style="text-align:right"><button class="act-btn">还原</button><button class="act-btn del" onclick="confirm('彻底删除不可恢复，是否继续？')">彻底删除</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="view" id="v-editor">
+        <div class="editor-frame">
+          <div class="editor-head">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button class="btn" style="height:26px" onclick="go('my')">← 列表</button>
+              <strong>RBAC0 鉴权与三道校验时序图</strong>
+              <span class="pill pill-priv">v8 · 并发乐观锁</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn" style="height:26px">版本历史 (8/20)</button>
+              <button class="btn" style="height:26px">导出 PNG / SVG / .drawio</button>
+              <button class="btn btn-glow" style="height:26px" onclick="alert('保存并生成版本快照 v9（R6/R7）')">保存</button>
+            </div>
+          </div>
+          <div class="editor-canvas">
+            <svg width="460" height="160" viewBox="0 0 460 160">
+              <rect x="16" y="54" width="124" height="50" rx="8" fill="#1A1E28" stroke="#38BDF8" stroke-width="1.6"/>
+              <text x="78" y="83" text-anchor="middle" fill="#F1F5F9" font-size="12.5">自托管 draw.io</text>
+              <path d="M140 79 L188 79" stroke="#6366F1" stroke-width="1.8"/>
+              <rect x="190" y="54" width="110" height="50" rx="8" fill="#1A1E28" stroke="#6366F1" stroke-width="1.6"/>
+              <text x="245" y="83" text-anchor="middle" fill="#F1F5F9" font-size="12.5">三道权限校验</text>
+              <path d="M300 79 L348 79" stroke="#34D399" stroke-width="1.8"/>
+              <rect x="350" y="54" width="96" height="50" rx="8" fill="#1A1E28" stroke="#34D399" stroke-width="1.6"/>
+              <text x="398" y="83" text-anchor="middle" fill="#F1F5F9" font-size="12.5">XML 原样存库</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="v-admin">
+        <div class="page-head">
+          <h2>全站元数据与 RBAC0 管理</h2>
+          <span class="pill pill-warn">Admin 边界：不可读取、导出或预览他人图绘制内容</span>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>图标题</th><th>所有者</th><th>大小</th><th>创建时间</th><th>更新时间</th><th>内容预览</th></tr></thead>
+            <tbody>
+              <tr><td>RBAC0 鉴权与三道校验时序图</td><td>朱逸朗</td><td class="mono">42.6 KB</td><td class="mono">2026-12-08 10:15</td><td class="mono">2026-12-14 14:20</td><td class="mono">—（禁止访问）</td></tr>
+              <tr><td>订单支付状态流转图</td><td>李明</td><td class="mono">118.2 KB</td><td class="mono">2026-12-09 15:00</td><td class="mono">2026-12-14 11:30</td><td class="mono">—（禁止访问）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>
+    function go(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('v-' + id).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const n = document.getElementById('n-' + id);
+      if (n) n.classList.add('active');
+    }
+  </script>
+</body>
+</html>

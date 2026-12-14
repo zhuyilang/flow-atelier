@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>在线流程图管理系统 — 前端风格原型对比总览 (Seed #665330)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #0F172A; color: #F8FAFC;
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .bar {
+      height: 58px; padding: 0 20px; background: #1E293B;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-shrink: 0;
+    }
+    .left { display: flex; align-items: center; gap: 12px; }
+    .seed {
+      font-family: Consolas, monospace; font-size: 12px; font-weight: 700;
+      background: #2563EB; color: #fff; padding: 4px 10px; border-radius: 6px;
+    }
+    .switcher { display: flex; gap: 8px; }
+    .sw-btn {
+      border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05);
+      color: #CBD5E1; padding: 7px 14px; border-radius: 8px; cursor: pointer;
+      font-size: 13px; transition: all 0.15s;
+    }
+    .sw-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .sw-btn.active { background: #F8FAFC; color: #0F172A; font-weight: 600; border-color: #fff; }
+    .open-link {
+      color: #38BDF8; text-decoration: none; font-size: 13px;
+      border: 1px solid rgba(56,189,248,0.4); padding: 6px 12px; border-radius: 7px;
+    }
+    .open-link:hover { background: rgba(56,189,248,0.12); }
+    iframe { flex: 1; width: 100%; border: none; background: #fff; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="left">
+      <span class="seed">RANDOM SEED: 665330</span>
+      <strong style="font-size:14px;">在线流程图管理系统 · 四套前端原型切换</strong>
+    </div>
+    <div class="switcher">
+      <button class="sw-btn active" onclick="loadStyle('style1-blueprint.html', this)">① 极简蓝图工业风</button>
+      <button class="sw-btn" onclick="loadStyle('style2-atelier.html', this)">② 温润纸感编辑室</button>
+      <button class="sw-btn" onclick="loadStyle('style3-obsidian.html', this)">③ 深邃暗夜极客风</button>
+      <button class="sw-btn" onclick="loadStyle('style4-porcelain.html', this)">④ 清透瓷白轻 SaaS</button>
+    </div>
+    <a class="open-link" id="directLink" href="style1-blueprint.html" target="_blank">新标签页打开 ↗</a>
+  </header>
+  <iframe id="frame" src="style1-blueprint.html"></iframe>
+
+  <script>
+    function loadStyle(file, btn) {
+      document.getElementById('frame').src = file;
+      document.getElementById('directLink').href = file;
+      document.querySelectorAll('.sw-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

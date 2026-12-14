@@ -1,0 +1,16 @@
+# .NET build outputs
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Frontend dependencies & build outputs
+web/node_modules/
+web/dist/
+web/.vite/
+
+# Local environment & logs
+*.log
+.DS_Store
+Thumbs.db

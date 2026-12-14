@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Identity</RootNamespace>
+    <AssemblyName>Identity</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- Identity.Web 里的两个中间件要用 HttpContext / RequestDelegate，故引 ASP.NET Core 框架。
+       这一层依赖只服务 Web 场景；认证与授权的核心逻辑（Credentials / Authorization）仍然与 HTTP 无关。
+       框架里已经带了 Microsoft.Extensions.DependencyInjection.Abstractions，无需再单独引包。 -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>
