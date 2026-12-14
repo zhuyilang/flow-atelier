@@ -14,8 +14,11 @@ public sealed class DbUserPrincipal : IUserPrincipal
 }
 
 /// <summary>
-/// 接入原样复用的 Identity 类库：基于 MySQL/EF Core 验证用户与密码（BCrypt 加盐哈希，T5）。
-/// 通过 IDbContextFactory 避免 Singleton 依赖 Scoped DbContext 的生命周期冲突。
+/// 【RBAC 数据源适配层】实现 Identity 底座的 3 个抽象接口（依赖倒置）：
+/// 1. DbUserStore (IUserStore)               -> 登录时查 users 表，验证启用状态与 BCrypt 加盐密码
+/// 2. DbUserRoleSource (IUserRoleSource)     -> 查 user_roles 表，获取用户的角色列表（RBAC0 的 UA 关系）
+/// 3. DbRolePermissionSource (IRolePermissionSource) -> 查 role_permissions 表，获取角色的权限点并集（RBAC0 的 PA 关系）
+/// 注：通过 IDbContextFactory 每次实时建连查库，避免单例中间件持有 Scoped DbContext，且修改权限后立即生效。
 /// </summary>
 public sealed class DbUserStore : IUserStore
 {

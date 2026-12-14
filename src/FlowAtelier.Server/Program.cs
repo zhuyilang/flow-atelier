@@ -87,10 +87,18 @@ if (Directory.Exists(drawioWebapp))
     });
 }
 
+// ── HTTP 请求拦截管道（顺序严格不可颠倒） ──
+// 1. UseRouting()：先匹配路由，读取 Controller 方法上的 [RequirePermission] / [AllowAnonymous] 端点元数据
 app.UseRouting();
 
-// T6 管道顺序：先认证（Token -> IUserPrincipal），后判权（[RequirePermission] -> AuthorizationService）
+// 2. UseCredentialAuthentication() -> CredentialAuthenticationMiddleware.InvokeAsync：
+//    从 Authorization: Bearer <token> 换出 IUserPrincipal 挂到 HttpContext.Features
 app.UseCredentialAuthentication();
+
+// 3. UseCredentialAuthorization() -> PermissionAuthorizationMiddleware.InvokeAsync（第一道拦截点）：
+//    未登录(principal==null) -> 写 401 直接 return 截断；
+//    无权限(!Authorize)      -> 写 403 直接 return 截断；
+//    校验通过                -> 执行 await _next(context) 放行进入下面的 Controller
 app.UseCredentialAuthorization();
 
 app.MapControllers();

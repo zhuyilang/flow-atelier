@@ -6,7 +6,7 @@
 
 | 项目名称 | 版本 | 官方仓库地址 | 许可证 | 许可证核心义务 | 本项目履行方式 |
 |---|---|---|---|---|---|
-| **draw.io** (`jgraph/drawio`) | 自托管源码版 | https://github.com/jgraph/drawio | **Apache-2.0** | 1. 保留 `LICENSE` 与 `NOTICE`；<br>2. 对源码的修改须注明修改说明；<br>3. 不得侵犯商标权。 | 在 `third-party/drawio/` 完整保留官方源码、`LICENSE`、`NOTICE`，并在 `third-party/drawio/MODIFICATIONS.md` 记录离线裁剪配置与参数；系统后端静态挂载 `/drawio` 供内网离线运行。 |
+| **draw.io** (`jgraph/drawio`) | `v32.8.3` | https://github.com/jgraph/drawio | **Apache-2.0** | 1. 保留 `LICENSE` 与版权声明；<br>2. 对源码的修改须注明修改说明；<br>3. 不得侵犯商标权。 | 在 `third-party/drawio/` 完整保留官方源码、`LICENSE`，并在 `third-party/drawio/MODIFICATIONS.md` 记录离线裁剪配置与参数；系统后端静态挂载 `/drawio` 供内网离线运行。 |
 
 ## 二、后端开源类库（.NET / ASP.NET Core）
 

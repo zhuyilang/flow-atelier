@@ -14,3 +14,9 @@ web/.vite/
 *.log
 .DS_Store
 Thumbs.db
+
+# Third-party draw.io source (146MB, 3300+ files; kept locally for offline delivery, keep license & notes tracked)
+third-party/drawio/*
+!third-party/drawio/LICENSE
+!third-party/drawio/MODIFICATIONS.md
+!third-party/drawio/VERSION

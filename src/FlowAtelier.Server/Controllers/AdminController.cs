@@ -8,8 +8,9 @@ using Microsoft.AspNetCore.Mvc;
 namespace FlowAtelier.Server.Controllers;
 
 /// <summary>
-/// 系统管理员接口（A2-A6 + 全站图文档元数据审计）。
-/// 所有端点均显式标注 [RequirePermission] 完成第一道端点级校验（T6）。
+/// 【后台管理接口层】对应 A2-A6（用户管理、三类内置角色只读维护、角色授权、用户授角色、全站元数据审计、操作日志）。
+/// 权限声明方式：在每个 Action 上标注 [RequirePermission(权限点)]，由 ASP.NET Core 收集为端点元数据，
+/// 请求到达时由 PermissionAuthorizationMiddleware 统一拦截判定（无登录 401 / 无权限 403 / 通过则 _next 放行）。
 /// </summary>
 [ApiController]
 [Route("api/admin")]
