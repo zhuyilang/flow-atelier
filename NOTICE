@@ -1,0 +1,17 @@
+Atelier Flow (在线流程图管理系统)
+Copyright (c) 2026 Zhu Yilang
+
+This product includes software developed by third-party open-source projects:
+
+1. draw.io (jgraph/drawio v32.8.3)
+   Licensed under the Apache License, Version 2.0.
+   Source & License: third-party/drawio/LICENSE and licenses/drawio-32.8.3-Apache-2.0.LICENSE
+   Self-hosted offline integration notes: third-party/drawio/MODIFICATIONS.md
+
+2. ASP.NET Core / Entity Framework Core (MIT), Pomelo.EntityFrameworkCore.MySql (MIT),
+   BCrypt.Net-Next (MIT), Serilog.AspNetCore (Apache-2.0), xUnit (Apache-2.0),
+   Vue 3 (MIT), Vue Router (MIT), Ant Design Vue (MIT), Lucide Vue Next (ISC),
+   Axios (MIT), Day.js (MIT), Vite (MIT).
+
+Complete license texts for all third-party components are preserved in the
+`licenses/` directory and indexed in `THIRD_PARTY_NOTICES.md`.
