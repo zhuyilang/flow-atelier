@@ -15,6 +15,9 @@
             :description="`${item.savedByName} · ${formatTime(item.createdAt)} · ${formatBytes(item.xmlSizeBytes)}${item.note ? ' · ' + item.note : ''}`"
           />
           <template #actions>
+            <a-button type="link" size="small" @click="openPreview(item.versionNumber)">
+              预览
+            </a-button>
             <a-button v-if="index > 0" type="link" size="small" @click="confirmRollback(item.versionNumber)">
               回滚至此版
             </a-button>
@@ -22,11 +25,29 @@
         </a-list-item>
       </template>
     </a-list>
+
+    <!-- D2: 历史版本只读预览弹窗 -->
+    <a-modal
+      v-model:open="previewOpen"
+      :title="`只读预览 — ${diagramTitle} (v${previewVersion})`"
+      width="880px"
+      :footer="null"
+      destroy-on-close
+    >
+      <div style="height:520px;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff;">
+        <iframe
+          v-if="previewOpen"
+          ref="previewIframeRef"
+          :src="viewerUrl"
+          style="width:100%;height:100%;border:none;display:block;"
+        />
+      </div>
+    </a-modal>
   </a-drawer>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { message, Modal } from 'ant-design-vue';
 import { http } from '../api/http';
 import { formatBytes, formatTime } from '../utils/format';
@@ -36,6 +57,38 @@ const emit = defineEmits<{ (e: 'update:open', val: boolean): void; (e: 'rolled-b
 
 const loading = ref(false);
 const versions = ref<any[]>([]);
+
+const previewOpen = ref(false);
+const previewVersion = ref<number>(0);
+const previewXml = ref('');
+const previewIframeRef = ref<HTMLIFrameElement | null>(null);
+const viewerUrl = '/drawio/index.html?embed=1&proto=json&spin=1&chrome=0&lightbox=1&offline=1&lang=zh&stealth=1';
+
+function handlePreviewMessage(event: MessageEvent) {
+  if (!previewOpen.value || event.origin !== window.location.origin) return;
+  if (typeof event.data !== 'string' || !event.data.startsWith('{')) return;
+  try {
+    const msg = JSON.parse(event.data);
+    if (msg.event === 'init' && previewXml.value) {
+      previewIframeRef.value?.contentWindow?.postMessage(
+        JSON.stringify({ action: 'load', xml: previewXml.value, autosave: 0 }),
+        window.location.origin
+      );
+    }
+  } catch {
+    // ignore
+  }
+}
+
+async function openPreview(ver: number) {
+  const { data } = await http.get(`/diagrams/${props.diagramId}/versions/${ver}`);
+  previewVersion.value = ver;
+  previewXml.value = data.xmlContent;
+  previewOpen.value = true;
+}
+
+onMounted(() => window.addEventListener('message', handlePreviewMessage));
+onBeforeUnmount(() => window.removeEventListener('message', handlePreviewMessage));
 
 async function load() {
   if (!props.diagramId) return;

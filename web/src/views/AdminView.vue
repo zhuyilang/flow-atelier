@@ -95,7 +95,9 @@
               <a-select-option value="User">User</a-select-option>
               <a-select-option value="Role">Role</a-select-option>
             </a-select>
+            <a-range-picker v-model:value="logDateRange" style="width:240px" />
             <a-button type="primary" @click="loadLogs">查询日志</a-button>
+            <a-button @click="resetLogs">重置</a-button>
           </div>
           <a-table :data-source="logs" :columns="logCols" :pagination="false" row-key="id">
             <template #bodyCell="{ column, record }">
@@ -138,6 +140,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { message, Modal } from 'ant-design-vue';
+import type { Dayjs } from 'dayjs';
 import { http } from '../api/http';
 import { hasPermission } from '../stores/auth';
 import { emptyText, formatBytes, formatTime } from '../utils/format';
@@ -152,6 +155,7 @@ const logs = ref<any[]>([]);
 const userKeyword = ref('');
 const metaKeyword = ref('');
 const logQuery = reactive({ operatorName: '', targetType: undefined as string | undefined });
+const logDateRange = ref<[Dayjs, Dayjs] | null>(null);
 
 const assignableRoles = computed(() => roles.value.filter((r) => r.name !== 'Guest'));
 
@@ -209,9 +213,21 @@ async function loadMetadata() {
 
 async function loadLogs() {
   const { data } = await http.get('/admin/logs', {
-    params: { operatorName: logQuery.operatorName || undefined, targetType: logQuery.targetType || undefined }
+    params: {
+      operatorName: logQuery.operatorName || undefined,
+      targetType: logQuery.targetType || undefined,
+      from: logDateRange.value?.[0] ? logDateRange.value[0].startOf('day').toISOString() : undefined,
+      to: logDateRange.value?.[1] ? logDateRange.value[1].endOf('day').toISOString() : undefined
+    }
   });
   logs.value = data.items;
+}
+
+function resetLogs() {
+  logQuery.operatorName = '';
+  logQuery.targetType = undefined;
+  logDateRange.value = null;
+  loadLogs();
 }
 
 function onTabChange(key: string) {
